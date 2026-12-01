@@ -595,9 +595,9 @@ func init() {
 				Usage: "App token utilities",
 				Subcommands: []*cli.Command{
 					{
-						Name:      "create",
+						Name:      "setup",
 						ArgsUsage: "NAME",
-						Aliases:   []string{"c"},
+						Aliases:   []string{"s"},
 						Flags:     createFlags,
 						Action:    createAction,
 						Usage:     "Create an app key pair and public JWK",

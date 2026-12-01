@@ -143,12 +143,12 @@ App token utilities
     OPTIONS:
        --help, -h  show help (default: false)
 
-#### Creating App Keys
+#### Application-Only Access Token Setup
 
 Generate the key pair and public JWK used to request
 [application-only access tokens](https://shopify.dev/docs/apps/build/authentication-authorization/application-only-access-tokens):
 
-    sdt app token create NAME
+    sdt app token setup NAME
 
 `NAME` is used for the key file names and, unless `-k` is given, the JWK's key ID. The command:
 
