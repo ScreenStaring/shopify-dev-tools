@@ -59,6 +59,8 @@ You'll need access to the Shopify store you want to execute commands against. Al
 
 ### Access Token
 
+The command accepts _any_ valid access token.
+
 If the store has your app installed you can use the credentials generated when the shop installed your app:
 ```
 sdt COMMAND --shop shopname --access-token value
@@ -128,17 +130,16 @@ If you need a specific version specify it with the `--api-version` option.
 
 ### App Tokens
 
-App token utilities
-
-    NAME:
-       sdt app - App utilities
+Commands for configuring, generating, and verifying application-only access tokens.
 
     USAGE:
-       sdt app command [command options] [arguments...]
+       sdt app token command [command options] [arguments...]
 
     COMMANDS:
-       token    App token utilities
-       help, h  Shows a list of commands or help for one command
+       create, c  Create an app key pair and public JWK
+       generate   Generate an app-only access token
+       verify     Verify a public or private key matches a JWK thumbprint
+       help, h    Shows a list of commands or help for one command
 
     OPTIONS:
        --help, -h  show help (default: false)
