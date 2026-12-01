@@ -61,10 +61,9 @@ func TestKeyName(t *testing.T) {
 	}{
 		{name: "name", input: "shop", want: "shop"},
 		{name: "name with dashes", input: "my-shop-123", want: "my-shop-123"},
-		{name: "full domain", input: "shop.myshopify.com", want: "shop"},
-		{name: "uppercase", input: "SHOP.myshopify.com", want: "shop"},
+		{name: "uppercase", input: "SHOP", want: "shop"},
 		{name: "padded", input: " shop ", want: "shop"},
-		{name: "padded full domain", input: " shop.myshopify.com ", want: "shop"},
+		{name: "myshopify domain", input: "shop.myshopify.com", wantErr: true},
 		{name: "custom domain", input: "shop.example.com", wantErr: true},
 		{name: "empty", input: "", wantErr: true},
 		{name: "leading dash", input: "-shop", wantErr: true},

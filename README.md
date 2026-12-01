@@ -150,15 +150,13 @@ Generate the key pair and public JWK used to request
 
     sdt app token create NAME
 
-`NAME` may include a `.myshopify.com` suffix, which is stripped before it is used for the key
-file names and, unless `-k` is given, the JWK's key ID. The command:
+`NAME` is used for the key file names and, unless `-k` is given, the JWK's key ID. The command:
 
 - Writes `NAME-private.pem` (mode 0600) and `NAME-public.pem` to the current directory
 - Prints the public key as a JWK for registration in the Dev Dashboard
 
 The key algorithm defaults to EC (P-256/ES256). Use `-a RSA` for a 3072-bit RSA key (RS256).
-The JWK's `kid` is the `-k`/`--kid` value, which defaults to `NAME` with the `.myshopify.com`
-suffix removed.
+The JWK's `kid` is the `-k`/`--kid` value, which defaults to `NAME`.
 
 The command does not create a client assertion or request an access token. Register the JWK in
 the Dev Dashboard first. The command fails if either key file already exists. Use `--force` to

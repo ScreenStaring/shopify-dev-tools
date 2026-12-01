@@ -57,10 +57,9 @@ func publicKeyFile(name string) string {
 	return name + "-public.pem"
 }
 
-// keyName returns NAME with any myshopify.com suffix removed.
+// keyName normalizes and validates NAME.
 func keyName(raw string) (string, error) {
 	name := strings.ToLower(strings.TrimSpace(raw))
-	name = strings.TrimSuffix(name, ".myshopify.com")
 
 	if !keyNamePattern.MatchString(name) {
 		return "", fmt.Errorf("Invalid name: %s", raw)
