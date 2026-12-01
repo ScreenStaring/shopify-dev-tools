@@ -162,6 +162,33 @@ The command does not create a client assertion or request an access token. Regis
 the Dev Dashboard first. The command fails if either key file already exists. Use `--force` to
 regenerate the pair, which invalidates any JWK already registered with Shopify.
 
+#### Generating App Tokens
+
+Exchange a client ID and registered private key for an
+[application-only access token](https://shopify.dev/docs/apps/build/authentication-authorization/application-only-access-tokens):
+
+    sdt app token generate SHOP CLIENT_ID
+
+`SHOP` may be the shop's full `myshopify.com` domain or just its subdomain. The command reads
+`SHOP-private.pem` from the current directory, where `SHOP` is the subdomain, signs a client
+assertion, and prints the access token, expiry time with the raw seconds from the API in
+parentheses, and scope. Use `-j`/`--json` to print the raw token response as JSON instead.
+
+The assertion's key ID defaults to the shop's subdomain. Use `-k`/`--key` to set a different key
+ID, and `-p`/`--private-key` to read the private key from another file. The key may be RSA
+(RS256) or P-256 EC (ES256).
+
+#### Verifying App Keys
+
+Verify that a public or private key matches a JWK's
+[thumbprint](https://datatracker.ietf.org/doc/html/rfc7638):
+
+    sdt app token verify THUMBPRINT KEY
+
+`THUMBPRINT` is the JWK's RFC 7638 SHA-256 thumbprint, encoded as hex or base64. `KEY` is a PEM
+encoded public or private key; for a private key its public key is used. The command prints
+`Key matches thumbprint` when they match.
+
 ### Metaobjects
 
     NAME:
