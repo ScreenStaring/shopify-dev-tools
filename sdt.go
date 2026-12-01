@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/ScreenStaring/shopify-dev-tools/cmd/admin"
+	appcmd "github.com/ScreenStaring/shopify-dev-tools/cmd/app"
 	"github.com/ScreenStaring/shopify-dev-tools/cmd/charges"
 	"github.com/ScreenStaring/shopify-dev-tools/cmd/collections"
 	"github.com/ScreenStaring/shopify-dev-tools/cmd/companies"
@@ -35,6 +36,7 @@ func main() {
 		UseShortOptionHandling: true,
 		Commands: []*cli.Command{
 			&admin.Cmd,
+			&appcmd.Cmd,
 			&charges.Cmd,
 			&collections.Cmd,
 			&companies.Cmd,

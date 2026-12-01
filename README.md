@@ -29,6 +29,7 @@ The CLI interface uses the executable `sdt`:
 
     COMMANDS:
        admin, a                     Open admin pages
+       app                          App utilities
        charges, c, ch               Do things with charges
        collections, col             Do things with collections
        companies, com               Do things with companies
@@ -124,6 +125,44 @@ Other environment variables:
 
 Functionality can depend the GraphQL Admin API version. By default requests do not specify an API version.
 If you need a specific version specify it with the `--api-version` option.
+
+### App Tokens
+
+App token utilities
+
+    NAME:
+       sdt app - App utilities
+
+    USAGE:
+       sdt app command [command options] [arguments...]
+
+    COMMANDS:
+       token    App token utilities
+       help, h  Shows a list of commands or help for one command
+
+    OPTIONS:
+       --help, -h  show help (default: false)
+
+#### Creating App Keys
+
+Generate the key pair and public JWK used to request
+[application-only access tokens](https://shopify.dev/docs/apps/build/authentication-authorization/application-only-access-tokens):
+
+    sdt app token create NAME
+
+`NAME` may include a `.myshopify.com` suffix, which is stripped before it is used for the key
+file names and, unless `-k` is given, the JWK's key ID. The command:
+
+- Writes `NAME-private.pem` (mode 0600) and `NAME-public.pem` to the current directory
+- Prints the public key as a JWK for registration in the Dev Dashboard
+
+The key algorithm defaults to EC (P-256/ES256). Use `-a RSA` for a 3072-bit RSA key (RS256).
+The JWK's `kid` is the `-k`/`--kid` value, which defaults to `NAME` with the `.myshopify.com`
+suffix removed.
+
+The command does not create a client assertion or request an access token. Register the JWK in
+the Dev Dashboard first. The command fails if either key file already exists. Use `--force` to
+regenerate the pair, which invalidates any JWK already registered with Shopify.
 
 ### Metaobjects
 
