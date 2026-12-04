@@ -26,7 +26,7 @@ import (
 	"github.com/urfave/cli/v2"
 )
 
-const version = "0.1.6"
+const version = "0.1.7"
 
 func main() {
 	app := &cli.App{
