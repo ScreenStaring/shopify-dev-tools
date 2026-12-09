@@ -216,8 +216,35 @@ func deleteProducts(c *cli.Context) error {
 	return nil
 }
 
+// parseProductArgs pulls 'title:VALUE' args out, then delegates the rest to
+// cmd.ParseIDArgs.
+func parseProductArgs(args []string) ([]int64, []string, []string, error) {
+	var titles []string
+	var rest []string
+
+	for _, arg := range args {
+		if strings.HasPrefix(strings.ToLower(arg), "title:") {
+			title := arg[6:]
+			if len(title) == 0 {
+				return nil, nil, nil, fmt.Errorf("Title value missing after 'title:'")
+			}
+			titles = append(titles, title)
+			continue
+		}
+
+		rest = append(rest, arg)
+	}
+
+	ids, skus, err := cmd.ParseIDArgs(rest, "a product id")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	return ids, skus, titles, nil
+}
+
 func listProducts(c *cli.Context) error {
-	ids, skus, err := cmd.ParseIDArgs(c.Args().Slice(), "a product id")
+	ids, skus, titles, err := parseProductArgs(c.Args().Slice())
 	if err != nil {
 		return err
 	}
@@ -230,7 +257,7 @@ func listProducts(c *cli.Context) error {
 
 	shop := c.String("shop")
 	options := map[string]interface{}{}
-	products, err := gql.FetchProducts(shop, cmd.LookupAccessToken(shop, c.String("access-token")), ids, skus, c.String("status"), int(c.Int64("limit")), options)
+	products, err := gql.FetchProducts(shop, cmd.LookupAccessToken(shop, c.String("access-token")), ids, skus, titles, c.String("status"), int(c.Int64("limit")), options)
 	if err != nil {
 		return err
 	}
@@ -260,7 +287,7 @@ func inventoryProducts(c *cli.Context) error {
 
 	// Resolve sku: arguments to product IDs first; the inventory query is per product.
 	if len(skus) > 0 {
-		products, err := gql.FetchProducts(shop, token, nil, skus, "", 250, options)
+		products, err := gql.FetchProducts(shop, token, nil, skus, nil, "", 250, options)
 		if err != nil {
 			return err
 		}
@@ -332,8 +359,8 @@ func init() {
 			{
 				Name:      "ls",
 				Aliases:   []string{"l"},
-				Usage:     "List some of a shop's products or the products matching the given IDs and/or 'sku:VALUE' arguments",
-				ArgsUsage: "[ID|sku:VALUE [ID|sku:VALUE ...]]",
+				Usage:     "List some of a shop's products or the products matching the given IDs and/or 'sku:VALUE' and 'title:VALUE' arguments",
+				ArgsUsage: "[ID|sku:VALUE|title:VALUE [ID|sku:VALUE|title:VALUE ...]]",
 				Flags:     append(cmd.Flags, productFlags...),
 				Action:    listProducts,
 			},

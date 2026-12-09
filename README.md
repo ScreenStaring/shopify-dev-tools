@@ -25,7 +25,7 @@ The CLI interface uses the executable `sdt`:
        sdt [global options] command [command options] [arguments...]
 
     VERSION:
-       0.1.6
+       0.1.7
 
     COMMANDS:
        admin, a                     Open admin pages
@@ -686,7 +686,7 @@ Do things with products
        sdt products command [command options] [arguments...]
 
     COMMANDS:
-       ls, l         List some of a shop's products or the products matching the given IDs and/or 'sku:VALUE' arguments
+       ls, l         List some of a shop's products or the products matching the given IDs and/or 'sku:VALUE' and 'title:VALUE' arguments
        delete, d     Delete products by ID
        import, i     Import products synchronously from a Shopify CSV file
        export, e, x  Export product data

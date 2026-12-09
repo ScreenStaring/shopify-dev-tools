@@ -473,14 +473,21 @@ type productsResponse struct {
 	} `json:"data"`
 }
 
-func buildQuery(ids []int64, skus []string, status string) (string, int) {
-	if len(ids) > 0 || len(skus) > 0 {
-		parts := make([]string, 0, len(ids)+len(skus))
+func buildQuery(ids []int64, skus, titles []string, status string) (string, int) {
+	if len(ids) > 0 || len(skus) > 0 || len(titles) > 0 {
+		parts := make([]string, 0, len(ids)+len(skus)+len(titles))
 		for _, id := range ids {
 			parts = append(parts, fmt.Sprintf("id:%d", id))
 		}
 		for _, sku := range skus {
 			parts = append(parts, fmt.Sprintf("sku:%s", sku))
+		}
+		for _, title := range titles {
+			// Phrase values must be quoted for Shopify to treat the spaces as part of the value.
+			if strings.Contains(title, " ") {
+				title = `"` + title + `"`
+			}
+			parts = append(parts, "title:"+title)
 		}
 		return strings.Join(parts, " OR "), len(ids)
 	}
@@ -870,10 +877,10 @@ func FetchLocations(shop, token string, options map[string]interface{}) (map[str
 	return locations, nil
 }
 
-func FetchProducts(shop, token string, ids []int64, skus []string, status string, limit int, options map[string]interface{}) ([]Product, error) {
+func FetchProducts(shop, token string, ids []int64, skus, titles []string, status string, limit int, options map[string]interface{}) ([]Product, error) {
 	client := gqlclient.NewClient(shop, token, options)
 
-	query, first := buildQuery(ids, skus, status)
+	query, first := buildQuery(ids, skus, titles, status)
 	if first == 0 {
 		first = limit
 	}

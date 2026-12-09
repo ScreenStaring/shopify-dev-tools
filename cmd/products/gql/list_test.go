@@ -103,3 +103,48 @@ func TestToProductNoInventory(t *testing.T) {
 		t.Errorf("inventory levels = %+v, want none", product.Variants[0].InventoryLevels)
 	}
 }
+
+func TestBuildQuery(t *testing.T) {
+	tests := []struct {
+		name      string
+		ids       []int64
+		skus      []string
+		titles    []string
+		status    string
+		wantQuery string
+		wantFirst int
+	}{
+		{
+			name:      "no filters",
+			status:    "active",
+			wantQuery: "status:active",
+		},
+		{
+			name:      "titles only",
+			titles:    []string{"Hoodie", "Some title"},
+			wantQuery: `title:Hoodie OR title:"Some title"`,
+		},
+		{
+			name:      "mixed ids skus and titles",
+			ids:       []int64{123, 456},
+			skus:      []string{"FOO", "BAR"},
+			titles:    []string{"Some title", "Another"},
+			status:    "active",
+			wantQuery: `id:123 OR id:456 OR sku:FOO OR sku:BAR OR title:"Some title" OR title:Another`,
+			wantFirst: 2,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			query, first := buildQuery(tt.ids, tt.skus, tt.titles, tt.status)
+
+			if query != tt.wantQuery {
+				t.Errorf("query = %q, want %q", query, tt.wantQuery)
+			}
+			if first != tt.wantFirst {
+				t.Errorf("first = %d, want %d", first, tt.wantFirst)
+			}
+		})
+	}
+}
