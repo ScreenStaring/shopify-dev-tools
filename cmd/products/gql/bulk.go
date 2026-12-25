@@ -31,6 +31,13 @@ mutation productSet($input: ProductSetInput!, $identifier: ProductSetIdentifiers
   productSet(input: $input, identifier: $identifier) {
     product {
       id
+      handle
+      variants(first: 250) {
+        nodes {
+          id
+          sku
+        }
+      }
     }
     userErrors {
       field

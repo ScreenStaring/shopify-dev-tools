@@ -220,6 +220,12 @@ func TestParseCSVRepeatedHandle(t *testing.T) {
 		t.Errorf("product options = %+v, want %+v", got, wantOpts)
 	}
 
+	if got := prods[0].Row; got != 2 {
+		t.Errorf("product1 row = %d, want 2", got)
+	}
+	if got := prods[1].Row; got != 4 {
+		t.Errorf("product2 row = %d, want 4", got)
+	}
 	if got := prods[1].Input.Handle; got != "desk" {
 		t.Errorf("product2 handle = %q, want %q", got, "desk")
 	}

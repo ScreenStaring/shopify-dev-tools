@@ -82,6 +82,7 @@ type productSetIdentifier struct {
 }
 
 type importProductInput struct {
+	Row        int                   `json:"-"`
 	Input      importProduct         `json:"input"`
 	Identifier *productSetIdentifier `json:"identifier,omitempty"`
 }
@@ -157,6 +158,7 @@ func parseCSV(filename string, locations map[string]string) ([]importProductInpu
 
 	var products []importProductInput
 	var current *importProduct
+	var currentRow int
 	var optionNames []string
 	var optionValueCols []string
 	var optionValues [][]string
@@ -194,7 +196,7 @@ func parseCSV(filename string, locations map[string]string) ([]importProductInpu
 			}
 		}
 
-		pip := importProductInput{Input: *current}
+		pip := importProductInput{Row: currentRow, Input: *current}
 		if current.ID != "" {
 			id := current.ID
 			if matched, _ := regexp.MatchString(`^\d+$`, id); matched {
@@ -254,6 +256,8 @@ func parseCSV(filename string, locations map[string]string) ([]importProductInpu
 
 		if newProduct {
 			finalize()
+
+			currentRow, _ = reader.FieldPos(0)
 
 			status := strings.ToUpper(get(row, "status"))
 

@@ -14,6 +14,83 @@ import (
 	"github.com/ScreenStaring/shopify-dev-tools/cmd/products/gql"
 )
 
+type importVariantResult struct {
+	ID  string `json:"id"`
+	SKU string `json:"sku"`
+}
+
+type importResult struct {
+	Row      int                   `json:"row"`
+	Handle   string                `json:"handle,omitempty"`
+	ID       string                `json:"id"`
+	Variants []importVariantResult `json:"variants,omitempty"`
+	Status   string                `json:"status"`
+	Errors   []string              `json:"errors,omitempty"`
+	Err      error                 `json:"-"`
+}
+
+func buildImportJSONResults(results []importResult) ([]importResult, int) {
+	jsonResults := make([]importResult, len(results))
+	var failures int
+
+	for i, r := range results {
+		item := r
+		item.Status = "ok"
+
+		if r.Err != nil {
+			failures++
+			item.Status = "error"
+			item.Errors = []string{r.Err.Error()}
+		} else if len(r.Errors) > 0 {
+			failures++
+			item.Status = "error"
+		}
+
+		jsonResults[i] = item
+	}
+
+	return jsonResults, failures
+}
+
+func importProductResult(product importProductInput, productSet func(map[string]interface{}) (*gql.ProductSetResult, error)) importResult {
+	res := importResult{
+		Row:    product.Row,
+		Handle: product.Input.Handle,
+	}
+
+	b, err := json.Marshal(product)
+	if err != nil {
+		res.Err = err
+		return res
+	}
+
+	var variables map[string]interface{}
+	if err := json.Unmarshal(b, &variables); err != nil {
+		res.Err = err
+		return res
+	}
+
+	result, err := productSet(variables)
+	if err != nil {
+		res.Err = err
+		return res
+	}
+
+	res.ID = strings.TrimPrefix(result.ProductID, "gid://shopify/Product/")
+	if res.Handle == "" {
+		res.Handle = result.Handle
+	}
+	for _, v := range result.Variants {
+		res.Variants = append(res.Variants, importVariantResult{
+			ID:  strings.TrimPrefix(v.ID, "gid://shopify/ProductVariant/"),
+			SKU: v.SKU,
+		})
+	}
+	res.Errors = result.UserErrors
+
+	return res
+}
+
 func syncImportProducts(c *cli.Context) error {
 	if c.NArg() < 1 {
 		return fmt.Errorf("CSV file path required")
@@ -51,13 +128,6 @@ func syncImportProducts(c *cli.Context) error {
 
 	fmt.Fprintf(out, "Importing %d products...\n", len(products))
 
-	type importResult struct {
-		Row    int
-		ID     string
-		Errors []string
-		Err    error
-	}
-
 	results := make([]importResult, len(products))
 	sem := make(chan struct{}, parallel)
 	var wg sync.WaitGroup
@@ -69,28 +139,9 @@ func syncImportProducts(c *cli.Context) error {
 			sem <- struct{}{}
 			defer func() { <-sem }()
 
-			results[idx] = importResult{Row: idx + 1}
-
-			b, err := json.Marshal(product)
-			if err != nil {
-				results[idx].Err = err
-				return
-			}
-
-			var variables map[string]interface{}
-			if err := json.Unmarshal(b, &variables); err != nil {
-				results[idx].Err = err
-				return
-			}
-
-			result, err := gql.ProductSet(shop, token, variables, options)
-			if err != nil {
-				results[idx].Err = err
-				return
-			}
-
-			results[idx].ID = strings.TrimPrefix(result.ProductID, "gid://shopify/Product/")
-			results[idx].Errors = result.UserErrors
+			results[idx] = importProductResult(product, func(variables map[string]interface{}) (*gql.ProductSetResult, error) {
+				return gql.ProductSet(shop, token, variables, options)
+			})
 		}(i, p)
 	}
 
@@ -99,23 +150,8 @@ func syncImportProducts(c *cli.Context) error {
 	var failures int
 
 	if jsonOutput {
-		jsonResults := make([]map[string]interface{}, 0, len(results))
-
-		for _, r := range results {
-			item := map[string]interface{}{"row": r.Row, "id": r.ID, "status": "ok"}
-
-			if r.Err != nil {
-				failures++
-				item["status"] = "error"
-				item["errors"] = []string{r.Err.Error()}
-			} else if len(r.Errors) > 0 {
-				failures++
-				item["status"] = "error"
-				item["errors"] = r.Errors
-			}
-
-			jsonResults = append(jsonResults, item)
-		}
+		var jsonResults []importResult
+		jsonResults, failures = buildImportJSONResults(results)
 
 		b, err := json.MarshalIndent(jsonResults, "", "  ")
 		if err != nil {
